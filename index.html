@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Schema Generator — SEO Structured Data Tool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0f12;
+  --bg2: #13161b;
+  --bg3: #1a1e25;
+  --bg4: #21262f;
+  --border: #2a2f3a;
+  --border2: #363c4a;
+  --text: #e8eaf0;
+  --text2: #8b92a5;
+  --text3: #555e72;
+  --accent: #4f9eff;
+  --accent2: #1a4a8a;
+  --accent-dim: rgba(79,158,255,0.1);
+  --green: #3ecf8e;
+  --green-dim: rgba(62,207,142,0.1);
+  --amber: #f5a623;
+  --amber-dim: rgba(245,166,35,0.1);
+  --red: #f06060;
+  --red-dim: rgba(240,96,96,0.1);
+  --radius: 6px;
+  --radius2: 10px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  font-size: 14px;
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+/* Layout */
+.app { display: grid; grid-template-columns: 340px 1fr; min-height: 100vh; }
+
+/* Sidebar */
+.sidebar {
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.logo {
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.logo-mark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo-icon {
+  width: 32px; height: 32px;
+  background: var(--accent);
+  border-radius: var(--radius);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 700; color: #fff; flex-shrink: 0;
+  font-family: 'DM Mono', monospace;
+}
+.logo-text { font-size: 15px; font-weight: 600; letter-spacing: -0.02em; }
+.logo-sub { font-size: 11px; color: var(--text3); margin-top: 1px; font-family: 'DM Mono', monospace; }
+
+/* Sections */
+.section {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.section-label {
+  font-size: 10px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.1em; color: var(--text3); margin-bottom: 10px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+
+/* URL Input */
+.url-input-wrap { position: relative; }
+.url-input-wrap input {
+  width: 100%; background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--radius); color: var(--text); padding: 9px 12px;
+  font-family: 'DM Mono', monospace; font-size: 12px; outline: none;
+  transition: border-color 0.15s;
+}
+.url-input-wrap input:focus { border-color: var(--accent); }
+.url-input-wrap input::placeholder { color: var(--text3); }
+
+/* Schema type grid */
+.type-group-label {
+  font-size: 9.5px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.08em; color: var(--text3); margin: 10px 0 6px;
+}
+.type-group-label:first-child { margin-top: 0; }
+.type-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.type-chip {
+  font-size: 11px; padding: 4px 9px; border-radius: 20px;
+  border: 1px solid var(--border); background: transparent;
+  color: var(--text2); cursor: pointer; transition: all 0.12s;
+  font-family: 'Syne', sans-serif; white-space: nowrap;
+}
+.type-chip:hover { border-color: var(--border2); color: var(--text); }
+.type-chip.active {
+  background: var(--accent-dim); border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Data sources */
+.source-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 0; border-bottom: 1px solid var(--border);
+}
+.source-row:last-child { border-bottom: none; }
+.source-info { display: flex; flex-direction: column; gap: 2px; }
+.source-name { font-size: 13px; font-weight: 500; }
+.source-desc { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; }
+
+/* Toggle */
+.toggle { position: relative; width: 36px; height: 20px; cursor: pointer; flex-shrink: 0; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle-track {
+  position: absolute; inset: 0;
+  background: var(--bg4); border: 1px solid var(--border2);
+  border-radius: 20px; transition: all 0.2s;
+}
+.toggle input:checked ~ .toggle-track { background: var(--accent); border-color: var(--accent); }
+.toggle-thumb {
+  position: absolute; top: 3px; left: 3px;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--text3); transition: all 0.2s;
+}
+.toggle input:checked ~ .toggle-track .toggle-thumb {
+  transform: translateX(16px); background: #fff;
+}
+
+/* Scraper toggle */
+.scraper-seg {
+  display: flex; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
+}
+.scraper-seg button {
+  flex: 1; padding: 6px 0; font-size: 11px; font-family: 'Syne', sans-serif;
+  border: none; cursor: pointer; background: transparent; color: var(--text2);
+  transition: all 0.12s; font-weight: 500;
+}
+.scraper-seg button.active { background: var(--bg4); color: var(--text); }
+.scraper-seg button:first-child { border-right: 1px solid var(--border); }
+
+/* API Keys */
+.key-row { margin-bottom: 10px; }
+.key-row:last-child { margin-bottom: 0; }
+.key-label {
+  font-size: 10px; color: var(--text3); margin-bottom: 4px;
+  display: flex; align-items: center; justify-content: space-between;
+  font-family: 'DM Mono', monospace;
+}
+.key-badge {
+  font-size: 9px; padding: 1px 5px; border-radius: 10px;
+  background: var(--green-dim); color: var(--green); border: 1px solid rgba(62,207,142,0.2);
+}
+.key-badge.req { background: var(--amber-dim); color: var(--amber); border-color: rgba(245,166,35,0.2); }
+.key-input-wrap { position: relative; }
+.key-input-wrap input {
+  width: 100%; background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--radius); color: var(--text); padding: 7px 30px 7px 10px;
+  font-family: 'DM Mono', monospace; font-size: 11px; outline: none;
+  transition: border-color 0.15s;
+}
+.key-input-wrap input:focus { border-color: var(--accent); }
+.key-input-wrap input::placeholder { color: var(--text3); }
+.key-eye {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; color: var(--text3); cursor: pointer;
+  font-size: 12px; padding: 2px;
+}
+
+/* Generate button */
+.gen-btn {
+  margin: 16px 20px 20px;
+  width: calc(100% - 40px);
+  padding: 12px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius2);
+  font-family: 'Syne', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  letter-spacing: -0.01em;
+}
+.gen-btn:hover { background: #6aaeff; transform: translateY(-1px); }
+.gen-btn:active { transform: translateY(0); }
+.gen-btn:disabled { background: var(--bg4); color: var(--text3); cursor: not-allowed; transform: none; }
+
+/* Main content */
+.main {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* Topbar */
+.topbar {
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.topbar-left { display: flex; align-items: center; gap: 12px; }
+.current-type {
+  font-size: 13px; font-weight: 600; color: var(--text);
+  display: flex; align-items: center; gap: 8px;
+}
+.current-url {
+  font-size: 11px; color: var(--text3);
+  font-family: 'DM Mono', monospace;
+  max-width: 400px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.topbar-actions { display: flex; align-items: center; gap: 8px; }
+.action-btn {
+  padding: 7px 14px; border-radius: var(--radius);
+  border: 1px solid var(--border); background: transparent;
+  color: var(--text2); font-family: 'Syne', sans-serif; font-size: 12px;
+  cursor: pointer; transition: all 0.12s; font-weight: 500;
+}
+.action-btn:hover { border-color: var(--border2); color: var(--text); background: var(--bg3); }
+.action-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.action-btn.primary:hover { background: #6aaeff; }
+
+/* Status badge */
+.status-badge {
+  font-size: 10px; padding: 3px 8px; border-radius: 20px;
+  font-family: 'DM Mono', monospace; font-weight: 500;
+}
+.status-badge.valid { background: var(--green-dim); color: var(--green); border: 1px solid rgba(62,207,142,0.2); }
+.status-badge.warn { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(245,166,35,0.2); }
+.status-badge.error { background: var(--red-dim); color: var(--red); border: 1px solid rgba(240,96,96,0.2); }
+
+/* Content area */
+.content {
+  flex: 1;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Empty state */
+.empty-state {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 12px; color: var(--text3); text-align: center;
+  padding: 60px 20px;
+}
+.empty-icon {
+  width: 56px; height: 56px; border-radius: 14px;
+  background: var(--bg3); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; margin-bottom: 4px;
+}
+.empty-title { font-size: 16px; font-weight: 600; color: var(--text2); }
+.empty-desc { font-size: 13px; color: var(--text3); max-width: 320px; line-height: 1.6; }
+
+/* Log panel */
+.log-panel {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius2); overflow: hidden;
+}
+.log-header {
+  padding: 10px 14px; border-bottom: 1px solid var(--border);
+  font-size: 11px; font-weight: 600; color: var(--text3);
+  text-transform: uppercase; letter-spacing: 0.08em;
+  display: flex; align-items: center; gap: 8px;
+}
+.log-body { padding: 10px 14px; max-height: 200px; overflow-y: auto; }
+.log-entry {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 5px 0; font-size: 12px; font-family: 'DM Mono', monospace;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+.log-entry:last-child { border-bottom: none; }
+.log-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  flex-shrink: 0; margin-top: 4px;
+}
+.log-dot.info { background: var(--accent); }
+.log-dot.tool { background: var(--amber); }
+.log-dot.success { background: var(--green); }
+.log-dot.error { background: var(--red); }
+@keyframes pulse { 0%,100%{opacity:1}50%{opacity:.3} }
+.log-dot.live { animation: pulse 1.2s infinite; }
+
+/* Progress bar */
+.progress-bar {
+  height: 3px; background: var(--bg4); border-radius: 3px; overflow: hidden;
+}
+.progress-fill {
+  height: 100%; background: var(--accent);
+  border-radius: 3px; transition: width 0.4s ease;
+  width: 0%;
+}
+
+/* Output */
+.output-panel {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius2); overflow: hidden; flex: 1;
+}
+.output-header {
+  padding: 10px 14px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.output-title { font-size: 12px; font-weight: 600; color: var(--text2); display: flex; align-items: center; gap: 8px; }
+.output-actions { display: flex; gap: 6px; }
+.output-btn {
+  padding: 5px 12px; border-radius: var(--radius);
+  border: 1px solid var(--border); background: transparent;
+  color: var(--text2); font-size: 11px; font-family: 'Syne', sans-serif;
+  cursor: pointer; transition: all 0.12s; font-weight: 500;
+}
+.output-btn:hover { border-color: var(--border2); color: var(--text); background: var(--bg3); }
+.wrap-toggle {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 11px; color: var(--text3); cursor: pointer;
+  font-family: 'DM Mono', monospace;
+}
+.wrap-toggle input { accent-color: var(--accent); cursor: pointer; }
+textarea.output-txt {
+  width: 100%; background: transparent; border: none; outline: none;
+  color: #a8d8a8; font-family: 'DM Mono', monospace; font-size: 12px;
+  line-height: 1.7; padding: 16px; resize: none;
+  min-height: 400px; display: block;
+}
+
+/* Collapsible */
+.collapsible-trigger {
+  display: flex; align-items: center; justify-content: space-between;
+  cursor: pointer; user-select: none;
+}
+.collapsible-trigger .chevron {
+  font-size: 10px; color: var(--text3); transition: transform 0.2s;
+}
+.collapsible-trigger.open .chevron { transform: rotate(180deg); }
+.collapsible-body { overflow: hidden; }
+.collapsible-body.closed { display: none; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+
+/* Responsive */
+@media (max-width: 900px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar { position: static; height: auto; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+
+    <div class="logo">
+      <div class="logo-mark">
+        <div class="logo-icon">{}</div>
+        <div>
+          <div class="logo-text">Schema Generator</div>
+          <div class="logo-sub">structured data tool</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- URL -->
+    <div class="section">
+      <div class="section-label">Target URL</div>
+      <div class="url-input-wrap">
+        <input type="url" id="inp-url" placeholder="https://example.com/page" />
+      </div>
+    </div>
+
+    <!-- Schema Type -->
+    <div class="section">
+      <div class="section-label">Schema Type</div>
+      <div id="type-container"></div>
+    </div>
+
+    <!-- Data Sources -->
+    <div class="section">
+      <div class="section-label collapsible-trigger open" id="sources-trigger" onclick="toggleSection('sources-body', this)">
+        <span>Data Sources</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="collapsible-body" id="sources-body">
+        <div class="source-row">
+          <div class="source-info">
+            <div class="source-name">Scrape homepage</div>
+            <div class="source-desc">Jina Reader (free)</div>
+          </div>
+          <label class="toggle"><input type="checkbox" id="opt-scrape" checked /><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+        </div>
+        <div class="source-row">
+          <div class="source-info">
+            <div class="source-name">Deep scrape</div>
+            <div class="source-desc">About + Contact pages</div>
+          </div>
+          <label class="toggle"><input type="checkbox" id="opt-deep" /><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+        </div>
+        <div class="source-row">
+          <div class="source-info">
+            <div class="source-name">SERP check</div>
+            <div class="source-desc">DataForSEO (requires key)</div>
+          </div>
+          <label class="toggle"><input type="checkbox" id="opt-serp" /><div class="toggle-track"><div class="toggle-thumb"></div></div></label>
+        </div>
+        <div style="margin-top:12px">
+          <div style="font-size:11px;color:var(--text3);margin-bottom:6px;font-family:'DM Mono',monospace">Scraper engine</div>
+          <div class="scraper-seg">
+            <button class="active" id="seg-jina" onclick="setScraper('jina',this)">Jina (free)</button>
+            <button id="seg-fc" onclick="setScraper('fc',this)">Firecrawl</button>
+          </div>
+          <div id="scraper-note" style="font-size:10.5px;color:var(--text3);margin-top:5px;font-family:'DM Mono',monospace">No API key required</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- API Keys -->
+    <div class="section">
+      <div class="section-label collapsible-trigger open" id="keys-trigger" onclick="toggleSection('keys-body', this)">
+        <span>API Keys</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="collapsible-body" id="keys-body">
+        <div class="key-row">
+          <div class="key-label">
+            <span>ANTHROPIC API KEY</span>
+            <span class="key-badge req">required</span>
+          </div>
+          <div class="key-input-wrap">
+            <input type="password" id="key-anthropic" placeholder="sk-ant-api03-..." />
+            <button class="key-eye" onclick="toggleKey('key-anthropic',this)">👁</button>
+          </div>
+        </div>
+        <div class="key-row" id="fc-key-row" style="display:none">
+          <div class="key-label">
+            <span>FIRECRAWL API KEY</span>
+            <span class="key-badge req">required</span>
+          </div>
+          <div class="key-input-wrap">
+            <input type="password" id="key-fc" placeholder="fc-..." />
+            <button class="key-eye" onclick="toggleKey('key-fc',this)">👁</button>
+          </div>
+        </div>
+        <div class="key-row" id="dfs-key-row">
+          <div class="key-label">
+            <span>DATAFORSEO LOGIN</span>
+            <span class="key-badge">optional</span>
+          </div>
+          <div class="key-input-wrap">
+            <input type="text" id="key-dfs-login" placeholder="email@example.com" />
+          </div>
+        </div>
+        <div class="key-row" id="dfs-pass-row">
+          <div class="key-label">
+            <span>DATAFORSEO PASSWORD</span>
+            <span class="key-badge">optional</span>
+          </div>
+          <div class="key-input-wrap">
+            <input type="password" id="key-dfs-pass" placeholder="••••••••" />
+            <button class="key-eye" onclick="toggleKey('key-dfs-pass',this)">👁</button>
+          </div>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:6px">
+          <button class="action-btn" onclick="saveKeys()" style="font-size:11px;padding:5px 10px">Save keys</button>
+          <button class="action-btn" onclick="clearKeys()" style="font-size:11px;padding:5px 10px;color:var(--red)">Clear</button>
+        </div>
+        <div style="font-size:10px;color:var(--text3);margin-top:8px;font-family:'DM Mono',monospace;line-height:1.5">Keys stored in localStorage.<br>Never leave this page open on shared computers.</div>
+      </div>
+    </div>
+
+    <button class="gen-btn" id="gen-btn" onclick="runGenerate()">Generate Schema →</button>
+
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="current-type" id="topbar-type">
+          <span style="color:var(--text3)">Type:</span>
+          <span id="topbar-type-val">LocalBusiness</span>
+        </div>
+        <div class="current-url" id="topbar-url"></div>
+      </div>
+      <div class="topbar-actions" id="topbar-actions" style="display:none">
+        <label class="wrap-toggle">
+          <input type="checkbox" id="opt-wrap" onchange="updateOutput()" />
+          &lt;script&gt; tag
+        </label>
+        <span class="status-badge" id="status-badge"></span>
+        <button class="output-btn" onclick="doCopy(this)">Copy</button>
+        <button class="output-btn" onclick="doValidate()">Rich Results Test ↗</button>
+        <button class="output-btn" onclick="doSchemaOrg()">Schema.org ↗</button>
+      </div>
+    </div>
+
+    <div class="content" id="content">
+
+      <div class="empty-state" id="empty-state">
+        <div class="empty-icon">{ }</div>
+        <div class="empty-title">Ready to generate</div>
+        <div class="empty-desc">Enter a URL, pick a schema type, configure your data sources, then hit Generate.</div>
+      </div>
+
+    </div>
+
+  </main>
+
+</div>
+
+<script>
+// ─── Schema types ────────────────────────────────────────────────
+const GROUPS = [
+  { label: "Local Business", types: [["LocalBusiness","Local Business"],["Restaurant","Restaurant"],["MedicalBusiness","Medical"],["Dentist","Dentist"],["LegalService","Legal Service"],["HomeAndConstructionBusiness","Home & Construction"],["FinancialService","Financial Service"],["Store","Retail Store"],["LodgingBusiness","Hotel / Lodging"],["AutoDealer","Auto Dealer"],["RealEstateAgent","Real Estate"],["BeautySalon","Beauty Salon"],["FitnessCenter","Fitness"]] },
+  { label: "Organization", types: [["Organization","Organization"],["Corporation","Corporation"],["EducationalOrganization","Educational"],["NonProfit","Non-Profit"]] },
+  { label: "Content", types: [["FAQPage","FAQ Page"],["Article","Article"],["BlogPosting","Blog Post"],["HowTo","How-To"],["Recipe","Recipe"],["NewsArticle","News Article"]] },
+  { label: "E-commerce", types: [["Product","Product"],["ItemList","Item List"]] },
+  { label: "People & Events", types: [["Person","Person"],["Event","Event"],["Service","Service"]] },
+  { label: "Technical", types: [["WebSite","Website + Search"],["BreadcrumbList","Breadcrumb"],["SoftwareApplication","Software / App"],["VideoObject","Video"]] },
+];
+
+const GUIDANCE = {
+  LocalBusiness:`REQUIRED FIELDS — populate every one that has a real data source:
+- name (exact legal/brand name)
+- alternateName (trading name or abbreviation if different)
+- url (canonical homepage URL)
+- telephone (E.164 format e.g. +12535722949)
+- faxNumber (if found)
+- email (if found)
+- description (2-3 sentence business description)
+- image (array of image URLs found on site)
+- logo (logo image URL)
+- priceRange (e.g. $$)
+- address — use PostalAddress with: streetAddress, addressLocality, addressRegion, postalCode, addressCountry. If multiple locations found, use the PRIMARY/HQ address here and add a location[] array for all offices.
+- location[] — array of Place objects each with name and full PostalAddress, for EVERY physical location found
+- geo — GeoCoordinates with latitude and longitude if found
+- openingHoursSpecification — array of OpeningHoursSpecification objects with dayOfWeek (array), opens (HH:MM), closes (HH:MM). Map "Mon-Fri" to individual day strings.
+- areaServed — array of City or State objects for every service area mentioned
+- sameAs — array of ALL confirmed external profile URLs: Facebook, LinkedIn, Instagram, Twitter/X, YouTube, Yelp, Google Maps, Crunchbase, ZoomInfo, BBB, Houzz, Angi, etc.
+- hasOfferCatalog — OfferCatalog with itemListElement array. For EACH service/product found: create an Offer containing a Service or Product with name, description, url.
+- knowsAbout — array of strings listing all specialties, industries served, or topic areas mentioned
+- contactPoint — ContactPoint with telephone, contactType, areaServed, availableLanguage
+- aggregateRating — if any review counts or star ratings found: ratingValue, reviewCount, bestRating
+- foundingDate — if year founded is mentioned
+- employee — array of Person objects for any named staff/team members found, each with name, jobTitle, image if available
+- slogan — if a tagline is present
+- currenciesAccepted, paymentAccepted — if mentioned`,
+
+  Restaurant:`All LocalBusiness fields plus: servesCuisine (array), menu (URL), hasMenu (URL), acceptsReservations (true/false), servesCuisine, aggregateRating (ratingValue, reviewCount), starRating`,
+  MedicalBusiness:`All LocalBusiness fields plus: medicalSpecialty (array of specialties), availableService (array of MedicalTherapy or MedicalProcedure objects with name + description), employee (array of physicians with name, jobTitle, medicalSpecialty)`,
+  Dentist:`All LocalBusiness fields plus: medicalSpecialty: Dentistry, availableService (array of dental services each with name + description + url), employee (dentists with name, jobTitle, image)`,
+  LegalService:`All LocalBusiness fields plus: knowsAbout (all practice areas as array), hasOfferCatalog (all legal services), employee (attorneys with name, jobTitle, sameAs LinkedIn)`,
+  HomeAndConstructionBusiness:`All LocalBusiness fields plus: areaServed (every city/county/state served), hasOfferCatalog (every service with name + description + url), knowsAbout (trade specialties)`,
+  FinancialService:`All LocalBusiness fields plus: feesAndCommissionsSpecification, hasOfferCatalog (all financial products/services), knowsAbout (financial specialties)`,
+  Store:`All LocalBusiness fields plus: currenciesAccepted, paymentAccepted, hasMap, openingHoursSpecification (full week), hasOfferCatalog (product categories)`,
+  LodgingBusiness:`All LocalBusiness fields plus: amenityFeature (array of LocationFeatureSpecification with name+value), checkinTime, checkoutTime, starRating, numberOfRooms, petsAllowed, hasMap`,
+  AutoDealer:`All LocalBusiness fields plus: brand (array of car brands sold), hasOfferCatalog (vehicle categories/services)`,
+  RealEstateAgent:`All LocalBusiness fields plus: areaServed (every city/neighborhood served), knowsAbout (property types, buyer/seller services), hasOfferCatalog`,
+  BeautySalon:`All LocalBusiness fields plus: hasOfferCatalog (every service with name + description + url), openingHoursSpecification, employee (stylists if named)`,
+  FitnessCenter:`All LocalBusiness fields plus: amenityFeature (equipment/facilities), hasOfferCatalog (classes/memberships), openingHoursSpecification`,
+  Organization:`name, alternateName, url, description, logo, image (array), email, telephone, faxNumber, address (PostalAddress), sameAs (ALL profiles), foundingDate, foundingLocation, numberOfEmployees, legalName, contactPoint (array), member (key members as Person), knowsAbout, areaServed, slogan`,
+  Corporation:`All Organization fields plus: tickerSymbol, foundingLocation, numberOfEmployees, parentOrganization, subOrganization`,
+  EducationalOrganization:`All Organization fields plus: hasCredential (array), alumni, department (array), hasOfferCatalog (programs/courses)`,
+  NonProfit:`All Organization fields plus: nonprofitStatus, foundingDate, areaServed, hasOfferCatalog (programs), knowsAbout`,
+  FAQPage:`mainEntity: array of Question objects. For EVERY question-answer pair found on the page: { "@type": "Question", "name": "exact question text", "acceptedAnswer": { "@type": "Answer", "text": "complete answer text — include the full answer, do not truncate" } }. Extract ALL FAQ items, not just a few.`,
+  Article:`headline, url, datePublished (ISO 8601), dateModified (ISO 8601), author (Person with name, url, sameAs), publisher (Organization with name, logo as ImageObject with url), image (ImageObject with url, width, height), description, articleBody (first 200 words), wordCount, articleSection, keywords (array), inLanguage`,
+  BlogPosting:`headline, url, datePublished, dateModified, author (Person with name + url), publisher (Organization with name + logo ImageObject), image, description, keywords (array), articleSection`,
+  HowTo:`name, description, image, totalTime (ISO 8601 PT format e.g. PT30M), estimatedCost (MonetaryAmount with currency + value), supply (array of HowToSupply with name), tool (array of HowToTool with name), step (array of HowToStep with @type, name, text, image — use ALL steps found on page)`,
+  Recipe:`name, image (array), author (Person), datePublished, description, prepTime (PT), cookTime (PT), totalTime (PT), recipeCategory, recipeCuisine, recipeYield, nutrition (NutritionInformation), recipeIngredient (array — every ingredient), recipeInstructions (array of HowToStep with name + text), keywords`,
+  Product:`name, description, image (array), brand (Brand with name), sku, gtin13 or mpn, offers (Offer: price, priceCurrency, availability as schema.org URL, url, seller, priceValidUntil), aggregateRating (ratingValue, reviewCount), review (array of Review), category`,
+  ItemList:`name, description, numberOfItems, itemListElement (array of ListItem: position, name, url, item with @type+name+url)`,
+  Person:`name, alternateName, url, jobTitle, worksFor (Organization with name+url), email, telephone, image, description, address (PostalAddress), alumniOf (array of EducationalOrganization with name+description), knowsAbout (array of strings), memberOf (array of Organizations), sameAs (array: LinkedIn, Twitter, personal site, etc.), honorificPrefix`,
+  Event:`name, startDate (ISO 8601), endDate (ISO 8601), eventStatus (EventScheduled etc), eventAttendanceMode, location (Place with name+address OR VirtualLocation with url), description, image, url, organizer (Organization/Person), performer (array), offers (Offer with price+url), typicalAgeRange`,
+  Service:`name, description, url, provider (Organization with name+url+address+telephone), serviceType, category, areaServed (array), offers (Offer with price if available), availableChannel (ServiceChannel with serviceUrl+servicePhone), hasOfferCatalog (sub-services), isRelatedTo (array of related services), knowsAbout`,
+  WebSite:`name, url, description, inLanguage, sameAs (array), potentialAction (SearchAction: target EntryPoint with urlTemplate containing {search_term_string}, query-input: "required name=search_term_string"), publisher (Organization)`,
+  BreadcrumbList:`itemListElement: array of BreadcrumbItem for EVERY level of the page path. Each: { "@type": "ListItem", "position": N, "name": "Page Name", "item": "https://full-url" }. Derive from the page URL path and navigation found.`,
+  SoftwareApplication:`name, operatingSystem (array), applicationCategory, offers (Offer with price), aggregateRating, downloadUrl, screenshot (array of ImageObject), featureList (array), softwareVersion, description, url, author (Organization)`,
+  VideoObject:`name, description, thumbnailUrl, uploadDate (ISO 8601), duration (ISO 8601 PT), contentUrl, embedUrl, publisher (Organization with name+logo), interactionStatistic (InteractionCounter: userInteractionType WatchAction + userInteractionCount), keywords`,
+  NewsArticle:`headline, url, datePublished, dateModified, author (Person with name+url), publisher (NewsMediaOrganization with name+logo ImageObject), image (ImageObject), description, articleSection, keywords (array), dateline, inLanguage`,
+};
+
+// ─── State ───────────────────────────────────────────────────────
+let selType = "LocalBusiness";
+let scraperMode = "jina";
+let rawJson = "";
+let currentUrl = "";
+
+// ─── Build type grid ─────────────────────────────────────────────
+const container = document.getElementById("type-container");
+GROUPS.forEach(g => {
+  const lbl = document.createElement("div");
+  lbl.className = "type-group-label";
+  lbl.textContent = g.label;
+  container.appendChild(lbl);
+  const chips = document.createElement("div");
+  chips.className = "type-chips";
+  g.types.forEach(([val, label]) => {
+    const b = document.createElement("button");
+    b.className = "type-chip" + (val === selType ? " active" : "");
+    b.dataset.v = val;
+    b.textContent = label;
+    b.onclick = () => {
+      document.querySelectorAll(".type-chip").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      selType = val;
+      document.getElementById("topbar-type-val").textContent = val;
+    };
+    chips.appendChild(b);
+  });
+  container.appendChild(chips);
+});
+
+// ─── Helpers ─────────────────────────────────────────────────────
+function toggleSection(id, trigger) {
+  const body = document.getElementById(id);
+  const isOpen = !body.classList.contains("closed");
+  if (isOpen) { body.classList.add("closed"); trigger.classList.remove("open"); }
+  else { body.classList.remove("closed"); trigger.classList.add("open"); }
+}
+
+function setScraper(mode, btn) {
+  scraperMode = mode;
+  document.querySelectorAll(".scraper-seg button").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById("scraper-note").textContent = mode === "jina"
+    ? "No API key required"
+    : "Requires Firecrawl API key";
+  document.getElementById("fc-key-row").style.display = mode === "fc" ? "block" : "none";
+}
+
+function toggleKey(id, btn) {
+  const inp = document.getElementById(id);
+  inp.type = inp.type === "password" ? "text" : "password";
+}
+
+function saveKeys() {
+  const keys = ["key-anthropic", "key-fc", "key-dfs-login", "key-dfs-pass"];
+  keys.forEach(k => {
+    const v = document.getElementById(k).value.trim();
+    if (v) localStorage.setItem(k, v);
+  });
+  showToast("Keys saved");
+}
+
+function clearKeys() {
+  ["key-anthropic","key-fc","key-dfs-login","key-dfs-pass"].forEach(k => {
+    localStorage.removeItem(k);
+    document.getElementById(k).value = "";
+  });
+  showToast("Keys cleared");
+}
+
+function loadKeys() {
+  ["key-anthropic","key-fc","key-dfs-login","key-dfs-pass"].forEach(k => {
+    const v = localStorage.getItem(k);
+    if (v) document.getElementById(k).value = v;
+  });
+}
+
+function showToast(msg) {
+  const t = document.createElement("div");
+  t.style.cssText = "position:fixed;bottom:20px;right:20px;background:#1a4a8a;color:#4f9eff;border:1px solid #2a5a9a;padding:8px 16px;border-radius:6px;font-size:12px;font-family:'DM Mono',monospace;z-index:999;animation:fadeIn .2s";
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2000);
+}
+
+// ─── Scraping ─────────────────────────────────────────────────────
+async function scrapeWithJina(url) {
+  const res = await fetch("https://r.jina.ai/" + encodeURIComponent(url), {
+    headers: { "Accept": "text/plain", "X-Return-Format": "markdown" }
+  });
+  if (!res.ok) throw new Error("Jina failed for " + url);
+  return await res.text();
+}
+
+async function scrapeWithFirecrawl(url, apiKey) {
+  const res = await fetch("https://api.firecrawl.dev/v1/scrape", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + apiKey },
+    body: JSON.stringify({ url, formats: ["markdown"], onlyMainContent: false, waitFor: 3000 })
+  });
+  if (!res.ok) throw new Error("Firecrawl failed for " + url);
+  const data = await res.json();
+  return data?.data?.markdown || data?.markdown || "";
+}
+
+async function scrapeUrl(url) {
+  if (scraperMode === "fc") {
+    const key = document.getElementById("key-fc").value.trim();
+    if (!key) throw new Error("Firecrawl API key required");
+    return await scrapeWithFirecrawl(url, key);
+  }
+  return await scrapeWithJina(url);
+}
+
+async function fetchSerp(keyword, login, pass) {
+  const auth = btoa(login + ":" + pass);
+  const res = await fetch("https://api.dataforseo.com/v3/serp/google/organic/live/advanced", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "Authorization": "Basic " + auth },
+    body: JSON.stringify([{ keyword, language_code: "en", location_name: "United States", depth: 10 }])
+  });
+  if (!res.ok) throw new Error("DataForSEO SERP failed");
+  const data = await res.json();
+  return JSON.stringify(data?.tasks?.[0]?.result?.[0]?.items || []);
+}
+
+// ─── Log ─────────────────────────────────────────────────────────
+function addLog(msg, type = "info") {
+  const body = document.getElementById("log-body");
+  if (!body) return;
+  const row = document.createElement("div");
+  row.className = "log-entry";
+  const isLive = type === "info";
+  row.innerHTML = `<div class="log-dot ${type}${isLive ? " live" : ""}"></div><span>${msg}</span>`;
+  body.appendChild(row);
+  if (isLive) {
+    body.querySelectorAll(".log-dot.live").forEach((d, i, a) => { if (i < a.length - 1) d.classList.remove("live"); });
+  }
+  body.scrollTop = body.scrollHeight;
+}
+
+function setProgress(p) {
+  const fill = document.getElementById("prog-fill");
+  if (fill) fill.style.width = p + "%";
+}
+
+// ─── Main generate ────────────────────────────────────────────────
+async function runGenerate() {
+  const url = document.getElementById("inp-url").value.trim();
+  if (!url) { document.getElementById("inp-url").focus(); return; }
+
+  const anthropicKey = document.getElementById("key-anthropic").value.trim();
+  if (!anthropicKey) { showToast("Anthropic API key required"); return; }
+
+  const doScrape = document.getElementById("opt-scrape").checked;
+  const doDeep = document.getElementById("opt-deep").checked;
+  const doSerp = document.getElementById("opt-serp").checked;
+  const dfsLogin = document.getElementById("key-dfs-login").value.trim();
+  const dfsPass = document.getElementById("key-dfs-pass").value.trim();
+
+  currentUrl = url;
+  document.getElementById("topbar-url").textContent = url;
+  document.getElementById("gen-btn").disabled = true;
+  document.getElementById("topbar-actions").style.display = "none";
+
+  // Build processing UI
+  const content = document.getElementById("content");
+  content.innerHTML = `
+    <div class="log-panel">
+      <div class="log-header">
+        <span style="color:var(--accent)">●</span> Processing
+      </div>
+      <div class="log-body" id="log-body"></div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="prog-fill"></div></div>
+  `;
+
+  addLog("Starting " + selType + " schema for " + url);
+  setProgress(5);
+
+  let scrapedContent = {};
+
+  // Scraping
+  if (doScrape || doDeep) {
+    const engine = scraperMode === "jina" ? "Jina Reader" : "Firecrawl";
+    addLog("Scraper: " + engine, "tool");
+
+    const base = url.replace(/\/$/, "").split("/").slice(0, 3).join("/");
+
+    const urlsToScrape = [];
+    if (doScrape) urlsToScrape.push({ key: "homepage", url: base });
+    if (doDeep) {
+      urlsToScrape.push({ key: "about", url: base + "/about-us" });
+      urlsToScrape.push({ key: "contact", url: base + "/contact-us" });
+    }
+
+    for (const { key, url: u } of urlsToScrape) {
+      try {
+        addLog("Scraping " + key + "...");
+        const content = await scrapeUrl(u);
+        scrapedContent[key] = content.substring(0, 15000);
+        addLog("Scraped " + key, "success");
+      } catch (e) {
+        addLog("Skipped " + key + " (" + e.message + ")", "tool");
+      }
+      setProgress(20 + urlsToScrape.indexOf({ key, url: u }) * 10);
+    }
+  }
+
+  setProgress(40);
+
+  // Also scrape the exact URL if it's a subpage
+  if (url !== url.replace(/\/$/, "").split("/").slice(0, 3).join("/") + "/") {
+    try {
+      addLog("Scraping target page...");
+      const pageContent = await scrapeUrl(url);
+      scrapedContent["target_page"] = pageContent.substring(0, 15000);
+      addLog("Target page scraped", "success");
+    } catch(e) {
+      addLog("Target page scrape skipped", "tool");
+    }
+  }
+
+  setProgress(55);
+
+  // SERP
+  let serpData = "";
+  if (doSerp && dfsLogin && dfsPass) {
+    try {
+      addLog("Fetching SERP data (DataForSEO)...", "tool");
+      const domain = url.replace(/https?:\/\//,"").split("/")[0];
+      serpData = await fetchSerp(domain, dfsLogin, dfsPass);
+      addLog("SERP data retrieved", "success");
+    } catch(e) {
+      addLog("SERP skipped: " + e.message, "tool");
+    }
+  } else if (doSerp) {
+    addLog("SERP skipped — DataForSEO credentials not set", "tool");
+  }
+
+  setProgress(65);
+
+  // Build prompt
+  const guidance = GUIDANCE[selType] || "Include all relevant schema.org properties for " + selType;
+  const scrapedBlock = Object.entries(scrapedContent)
+    .map(([k, v]) => `=== ${k.toUpperCase()} ===\n${v}`)
+    .join("\n\n");
+
+  const system = `You are a senior technical SEO specialist building production-grade schema.org JSON-LD markup. Your output will be deployed directly to a live website.
+
+SCRAPED CONTENT FROM WEBSITE:
+${scrapedBlock || "No scraped content — infer as much as possible from the URL structure."}
+
+${serpData ? `SERP / KNOWLEDGE GRAPH DATA:\n${serpData.substring(0, 5000)}` : ""}
+
+TARGET URL: ${url}
+SCHEMA TYPE: ${selType}
+
+REQUIRED PROPERTIES TO POPULATE FOR ${selType}:
+${guidance}
+
+EXTRACTION RULES — read these carefully:
+1. Scan ALL scraped content sections thoroughly. Data is often in footers, sidebars, contact sections, and nav menus — not just the main body.
+2. Extract EVERY phone number, address, email, social profile URL, service name, staff name, and review mention you find.
+3. For multiple locations: use the primary/HQ as the top-level address AND build a location[] array with ALL offices/branches found, each with their own full PostalAddress.
+4. For services: build a complete hasOfferCatalog with an Offer+Service entry for EVERY distinct service, procedure, or product mentioned — including those in navigation menus.
+5. For sameAs: include EVERY external profile URL found — Facebook, LinkedIn, Instagram, YouTube, Twitter/X, Yelp, Google Maps links, Crunchbase, ZoomInfo, BBB, industry directories, etc.
+6. For staff/team members: if any names and titles are mentioned, include them as employee[] Person objects.
+7. telephone must be in E.164 format (+1XXXXXXXXXX for US numbers).
+8. Do NOT fabricate. If a field has no data source in the scraped content, omit it entirely.
+9. Prefer specificity: use the most specific schema.org type available for nested objects.
+10. Max tokens available: use them — a comprehensive schema is the goal.
+
+OUTPUT FORMAT: Return ONLY the raw JSON object wrapped in <schema></schema> tags. No explanation, no preamble, no markdown fences.
+
+<schema>
+{ complete JSON-LD here }
+</schema>`;
+
+  addLog("Sending to Claude for schema generation...", "tool");
+  setProgress(72);
+
+  const MAX_RETRIES = 3;
+  const RETRY_DELAYS = [3000, 8000, 15000];
+
+  async function callAnthropic() {
+    for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
+      if (attempt > 0) {
+        const wait = RETRY_DELAYS[attempt - 1];
+        addLog(`Overloaded — retrying in ${wait / 1000}s (attempt ${attempt + 1}/${MAX_RETRIES})...`, "tool");
+        await new Promise(r => setTimeout(r, wait));
+        addLog("Retrying...", "tool");
+      }
+      const res = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": anthropicKey,
+          "anthropic-version": "2023-06-01",
+          "anthropic-dangerous-direct-browser-access": "true"
+        },
+        body: JSON.stringify({
+          model: "claude-sonnet-4-20250514",
+          max_tokens: 8192,
+          system,
+          messages: [{ role: "user", content: `Generate a complete ${selType} JSON-LD schema for: ${url}. Return wrapped in <schema></schema> tags only.` }]
+        })
+      });
+      if (res.status === 529 || res.status === 503) {
+        if (attempt === MAX_RETRIES - 1) {
+          const err = await res.text();
+          throw new Error("Anthropic API overloaded after " + MAX_RETRIES + " attempts. Try again in a minute.");
+        }
+        continue;
+      }
+      if (!res.ok) {
+        const err = await res.text();
+        throw new Error("Anthropic API " + res.status + ": " + err.substring(0, 300));
+      }
+      return res;
+    }
+  }
+
+  try {
+    const res = await callAnthropic();
+
+    setProgress(88);
+
+    if (!res.ok) {
+      const err = await res.text();
+      throw new Error("Anthropic API " + res.status + ": " + err.substring(0, 300));
+    }
+
+    const data = await res.json();
+    const txt = (data.content || []).filter(b => b.type === "text").map(b => b.text).join("\n");
+
+    let extracted = null;
+    const m = txt.match(/<schema>([\s\S]*?)<\/schema>/i);
+    if (m) extracted = m[1].trim();
+    else {
+      const j = txt.match(/\{[\s\S]*?"@context"[\s\S]*\}/);
+      if (j) extracted = j[0];
+    }
+
+    let valid = false;
+    if (extracted) {
+      try { rawJson = JSON.stringify(JSON.parse(extracted), null, 2); valid = true; }
+      catch(e) { rawJson = extracted; }
+    } else {
+      rawJson = txt;
+    }
+
+    setProgress(100);
+    addLog("Schema generated successfully", "success");
+
+    setTimeout(() => showResult(valid), 400);
+
+  } catch(err) {
+    setProgress(100);
+    addLog("Error: " + err.message, "error");
+    rawJson = "// Error: " + err.message;
+    setTimeout(() => showResult(false, true), 600);
+  }
+}
+
+function showResult(valid, isError = false) {
+  const content = document.getElementById("content");
+
+  // Keep log, add output
+  const logHtml = content.innerHTML;
+  content.innerHTML = logHtml + `
+    <div class="output-panel">
+      <div class="output-header">
+        <div class="output-title">
+          <span style="color:var(--text3);font-family:'DM Mono',monospace">${selType}.json</span>
+        </div>
+        <div class="output-actions">
+        </div>
+      </div>
+      <textarea class="output-txt" id="output-txt" spellcheck="false"></textarea>
+    </div>
+  `;
+
+  document.getElementById("output-txt").value = rawJson;
+
+  // Topbar
+  document.getElementById("topbar-actions").style.display = "flex";
+  const badge = document.getElementById("status-badge");
+  if (isError) { badge.textContent = "error"; badge.className = "status-badge error"; }
+  else if (valid) { badge.textContent = "valid json-ld"; badge.className = "status-badge valid"; }
+  else { badge.textContent = "review needed"; badge.className = "status-badge warn"; }
+
+  document.getElementById("gen-btn").disabled = false;
+}
+
+function updateOutput() {
+  const wrap = document.getElementById("opt-wrap").checked;
+  const txt = document.getElementById("output-txt");
+  if (!txt) return;
+  txt.value = wrap ? '<script type="application/ld+json">\n' + rawJson + "\n<\/script>" : rawJson;
+}
+
+function doCopy(btn) {
+  const txt = document.getElementById("output-txt");
+  if (!txt) return;
+  navigator.clipboard.writeText(txt.value);
+  btn.textContent = "Copied!";
+  setTimeout(() => btn.textContent = "Copy", 2000);
+}
+
+function doValidate() {
+  window.open("https://search.google.com/test/rich-results?url=" + encodeURIComponent(currentUrl), "_blank");
+}
+
+function doSchemaOrg() {
+  window.open("https://validator.schema.org/", "_blank");
+}
+
+// ─── Init ─────────────────────────────────────────────────────────
+loadKeys();
+
+document.getElementById("inp-url").addEventListener("input", function() {
+  document.getElementById("topbar-url").textContent = this.value;
+});
+</script>
+
+</body>
+</html>
